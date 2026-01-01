@@ -41,6 +41,12 @@ DEFAULTS: dict[str, Any] = {
     "tailscale_serve_port": 1960,  # Port for Tailscale serve (should match server port)
     # Tray settings
     "tray_enabled": True,  # Enable menu bar tray icon (used during service install)
+    # Webhook settings
+    "webhook_urls": [],  # List of webhook URLs to notify on new messages
+    "webhook_enabled": False,  # Enable webhook notifications
+    "webhook_timeout": 10.0,  # Webhook request timeout in seconds
+    "webhook_retry_count": 3,  # Number of retries on webhook failure
+    "webhook_only_others": False,  # Only send webhooks for messages from others (not is_from_me)
 }
 
 
