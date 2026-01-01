@@ -58,6 +58,7 @@ from .messages import get_chats, get_messages, get_attachment, search_messages, 
 from .sender import send_imessage, send_imessage_with_file, SendResult
 from .config import get_config, get_config_value, set_config_value, update_config, DEFAULTS as CONFIG_DEFAULTS
 from .contacts import resolve_contact, is_available as contacts_available, ContactInfo
+from .webhook import notify_new_messages
 
 # Track database accessibility at startup (can be updated via /check-access endpoint)
 _db_accessible: bool | None = None
@@ -1426,6 +1427,11 @@ class ConfigResponse(BaseModel):
     websocket_poll_interval: float = 1.0
     auto_update_enabled: bool = True
     update_check_interval: int = 86400
+    webhook_urls: list[str] = []
+    webhook_enabled: bool = False
+    webhook_timeout: float = 10.0
+    webhook_retry_count: int = 3
+    webhook_only_others: bool = False
 
 
 class ConfigUpdateRequest(BaseModel):
@@ -1446,6 +1452,11 @@ class ConfigUpdateRequest(BaseModel):
     websocket_poll_interval: float | None = None
     auto_update_enabled: bool | None = None
     update_check_interval: int | None = None
+    webhook_urls: list[str] | None = None
+    webhook_enabled: bool | None = None
+    webhook_timeout: float | None = None
+    webhook_retry_count: int | None = None
+    webhook_only_others: bool | None = None
 
 
 @app.get("/config", response_model=ConfigResponse)
@@ -1924,9 +1935,15 @@ async def websocket_endpoint(
                 last_rowid = new_messages[-1].rowid
                 logger.info("WebSocket pushing %d new messages", len(new_messages))
 
+                # Convert messages to response format
+                message_responses = [_message_to_response(m).model_dump() for m in new_messages]
+
+                # Send webhook notifications for new messages
+                await notify_new_messages(message_responses)
+
                 await websocket.send_json({
                     "type": "messages",
-                    "data": [_message_to_response(m).model_dump() for m in new_messages],
+                    "data": message_responses,
                     "last_rowid": last_rowid,
                 })
 

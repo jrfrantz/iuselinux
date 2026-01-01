@@ -103,6 +103,7 @@ uvx iuselinux tray stop
 - View all conversations and messages
 - Send messages and attachments via the web UI
 - Real-time updates via WebSocket
+- **Webhooks for new message notifications** (see [WEBHOOKS.md](WEBHOOKS.md))
 - Search messages
 - Attachment support (images, videos with HEIC→WebP and MOV→MP4 conversion)
 - Contact name and photo resolution
